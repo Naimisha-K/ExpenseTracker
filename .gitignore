@@ -18,3 +18,4 @@ build/
 Thumbs.db
 
 .code0/
+!.env.example
