@@ -42,15 +42,17 @@ describe("transaction API", () => {
     test("creates a transaction", async () => {
         const response = await request(app)
             .post("/api/transactions")
-            .send(validTransaction);
+            .send({ ...validTransaction, unexpected: "ignored" });
 
         expect(response.status).toBe(201);
+        expect(response.body.success).toBe(true);
         expect(response.body.transaction).toMatchObject({
             title: validTransaction.title,
             amount: validTransaction.amount,
             category: validTransaction.category,
             type: validTransaction.type
         });
+        expect(response.body.transaction).not.toHaveProperty("unexpected");
     });
 
     test("returns validation errors for invalid transaction data", async () => {
@@ -99,10 +101,15 @@ describe("transaction API", () => {
         const created = await Transaction.create(validTransaction);
         const response = await request(app)
             .put(`/api/transactions/${created.id}`)
-            .send({ ...validTransaction, title: "Updated groceries" });
+            .send({
+                ...validTransaction,
+                title: "Updated groceries",
+                unexpected: "ignored"
+            });
 
         expect(response.status).toBe(200);
         expect(response.body.transaction.title).toBe("Updated groceries");
+        expect(response.body.transaction).not.toHaveProperty("unexpected");
     });
 
     test("deletes an existing transaction", async () => {
