@@ -29,7 +29,7 @@ React (Vite, localhost:5173)
    │  Axios  (src/services/api.js)
    ▼
 Express API (localhost:5000)
-   app.js: routes → controllers (in routes file) → Mongoose model
+      app.js: routes → controllers → Mongoose model
            unknown routes → 404 handler
            all errors     → central error handler (JSON)
    server.js: connects to MongoDB, then starts listening
@@ -188,8 +188,8 @@ My rule was: don't accept a change until I've read the diff and tested it myself
 **5. Refactoring for maintainability (refactoring / code quality)**
 - *Asked:* to split the 450-line App.jsx into components with a shared category list, move the API handlers into controllers, only accept known fields from req.body, make responses consistent, and read the API URL from an environment variable.
 - *How it helped:* created SummaryCards, RecentTransactions, TransactionFilters, TransactionTable and EditTransactionRow; moved categories into constants.js (they were copy-pasted in 3 places); added a controllers folder and field whitelisting.
-- *What I verified:* checked the test changes didn't remove any assertions; ran `npm test` (all passing) to confirm the backend refactor didn't change behaviour; ran `npm run build` and clicked through every feature in the app.
-- *Outcome:* App.jsx went from 450 lines to <N>; categories are defined once; the backend follows routes → controllers → model.
+- *What I verified:* checked the test changes didn't remove any assertions, only added checks; noticed that the new "unexpected field is ignored" assertion would pass even without the whitelist, because Mongoose's strict mode already drops unknown fields, so it doesn't really prove the whitelist works; ran `npm test` (all passing) to confirm the backend refactor didn't change behaviour; ran `npm run build` and clicked through every feature in the app.
+- *Outcome:* App.jsx went from 450 lines to 228; categories are defined once; the backend follows routes → controllers → model.
 
 ## Known limitations
 - Single user, no login or authentication
