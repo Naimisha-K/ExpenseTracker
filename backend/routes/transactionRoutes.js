@@ -5,7 +5,7 @@ const router = express.Router();
 const Transaction = require("../models/Transaction");
 
 // Add a new transaction
-router.post("/", async (req, res) => {
+router.post("/", async (req, res, next) => {
     try {
         const newTransaction = new Transaction(req.body);
 
@@ -17,15 +17,12 @@ router.post("/", async (req, res) => {
         });
 
     } catch (error) {
-        res.status(400).json({
-            message: "Failed to add transaction",
-            error: error.message
-        });
+        next(error);
     }
 });
 
 // GET all transactions
-router.get("/", async (req, res) => {
+router.get("/", async (req, res, next) => {
     try {
         const transactions = await Transaction.find().sort({ date: -1 });
 
@@ -36,22 +33,19 @@ router.get("/", async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        next(error);
     }
 });
 
 
 // UPDATE a transaction
-router.put("/:id", async (req, res) => {
+router.put("/:id", async (req, res, next) => {
     try {
         const updatedTransaction = await Transaction.findByIdAndUpdate(
             req.params.id,
             req.body,
             {
-                new: true,
+                returnDocument: "after",
                 runValidators: true
             }
         );
@@ -70,16 +64,13 @@ router.put("/:id", async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        next(error);
     }
 });
 
 
  // DELETE a transaction
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", async (req, res, next) => {
     try {
         const deletedTransaction = await Transaction.findByIdAndDelete(
             req.params.id
@@ -99,10 +90,7 @@ router.delete("/:id", async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
+        next(error);
     }
 });
 
