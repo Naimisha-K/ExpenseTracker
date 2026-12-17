@@ -40,16 +40,20 @@ MongoDB (transactions collection)
 ```
 ExpenseTracker/
 ├── backend/
-│   ├── app.js                  Express app, middleware, error handling (imported by tests)
-│   ├── server.js               DB connection + server start
+│   ├── app.js                       Express app, middleware, error handling
+│   ├── server.js                    DB connection + server start
+│   ├── controllers/                 request handlers (create, list, update, delete)
+│   ├── routes/transactionRoutes.js  maps URLs to controllers
 │   ├── models/Transaction.js
-│   ├── routes/transactionRoutes.js
 │   └── tests/transactions.test.js
 └── frontend/
     └── src/
-        ├── services/api.js     Axios instance
-        ├── components/         TransactionForm, ExpensePieChart, IncomeExpenseChart
-        └── App.jsx             dashboard, list, filters, edit, CSV export
+        ├── services/api.js          Axios instance (URL from VITE_API_URL)
+        ├── constants.js             shared category list
+        ├── components/              SummaryCards, RecentTransactions, TransactionForm,
+        │                            TransactionFilters, TransactionTable, EditTransactionRow,
+        │                            ExpensePieChart, IncomeExpenseChart
+        └── App.jsx                  state, data loading, wiring components together
 ```
 
 ### API
@@ -78,6 +82,7 @@ copy .env.example .env        # macOS/Linux: cp .env.example .env
 
 cd ../frontend
 npm install
+copy .env.example .env        # macOS/Linux: cp .env.example .env
 ```
 
 ## Running the app
@@ -180,12 +185,17 @@ My rule was: don't accept a change until I've read the diff and tested it myself
 - *What I verified:* used `git grep` to confirm the workaround is only in the test file, not app code; ran `npm test` myself (7 passing); fixed the Mongoose `new` deprecation warning it pointed out and confirmed the warnings disappeared. I also deliberately changed the amount validation to allow negative numbers: the validation test failed (amount -1 was saved with 201 instead of rejected with 400), and restoring the rule made all 7 tests pass again.
 - *Outcome:* 7 passing tests that never touch real data.
 
+**5. Refactoring for maintainability (refactoring / code quality)**
+- *Asked:* to split the 450-line App.jsx into components with a shared category list, move the API handlers into controllers, only accept known fields from req.body, make responses consistent, and read the API URL from an environment variable.
+- *How it helped:* created SummaryCards, RecentTransactions, TransactionFilters, TransactionTable and EditTransactionRow; moved categories into constants.js (they were copy-pasted in 3 places); added a controllers folder and field whitelisting.
+- *What I verified:* checked the test changes didn't remove any assertions; ran `npm test` (all passing) to confirm the backend refactor didn't change behaviour; ran `npm run build` and clicked through every feature in the app.
+- *Outcome:* App.jsx went from 450 lines to <N>; categories are defined once; the backend follows routes → controllers → model.
+
 ## Known limitations
 - Single user, no login or authentication
 - One currency (INR)
 - All transactions load at once
 - Totals are all-time, with no monthly view yet
-- API URL is hardcoded to `localhost:5000` in the frontend
 - The server doesn't reject future dates, and "Salary" can be logged as an expense
 - No automated frontend tests
 - Deleting a transaction while it's being edited leaves stale edit state
