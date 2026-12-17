@@ -11,6 +11,7 @@ function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState(null);
+  const [editingDraft, setEditingDraft] = useState(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [sortOrder, setSortOrder] = useState("newest");
@@ -71,14 +72,7 @@ function App() {
 
   const editTransaction = (transaction) => {
     setEditingId(transaction._id);
-
-    setTransactions((previousTransactions) =>
-      previousTransactions.map((item) =>
-        item._id === transaction._id
-          ? { ...item, isEditing: true }
-          : { ...item, isEditing: false }
-      )
-    );
+    setEditingDraft({ ...transaction });
   };
 
 
@@ -124,7 +118,7 @@ const exportToCSV = () => {
   URL.revokeObjectURL(url);
 };
 
-  const updateTransaction = async (transaction) => {
+  const updateTransaction = async () => {
     try {
       const {
         title,
@@ -133,7 +127,7 @@ const exportToCSV = () => {
         type,
         date,
         description
-      } = transaction;
+      } = editingDraft;
 
       await API.put(`/transactions/${editingId}`, {
         title,
@@ -147,6 +141,7 @@ const exportToCSV = () => {
       alert("Transaction updated successfully!");
 
       setEditingId(null);
+      setEditingDraft(null);
 
       fetchTransactions();
 
@@ -157,14 +152,11 @@ const exportToCSV = () => {
   };
 
 
-  const handleEditChange = (id, field, value) => {
-    setTransactions((previousTransactions) =>
-      previousTransactions.map((item) =>
-        item._id === id
-          ? { ...item, [field]: value }
-          : item
-      )
-    );
+  const handleEditChange = (field, value) => {
+    setEditingDraft((draft) => ({
+      ...draft,
+      [field]: value
+    }));
   };
 
   const filteredTransactions = transactions.filter((transaction) => {
@@ -336,7 +328,7 @@ const recentTransactions = [...transactions]
 
   <tbody>
     {sortedTransactions.map((transaction) => (
-      transaction.isEditing ? (
+      transaction._id === editingId ? (
         <tr key={transaction._id}>
           <td colSpan="6">
             <div className="edit-transaction">
@@ -344,9 +336,9 @@ const recentTransactions = [...transactions]
 
               <input
                 type="text"
-                value={transaction.title}
+                value={editingDraft.title}
                 onChange={(e) =>
-                  handleEditChange(transaction._id, "title", e.target.value)
+                  handleEditChange("title", e.target.value)
                 }
               />
 
@@ -354,28 +346,28 @@ const recentTransactions = [...transactions]
                 type="number"
                 min="0.01"
                 step="0.01"
-                value={transaction.amount}
+                value={editingDraft.amount}
                 onChange={(e) =>
-                  handleEditChange(transaction._id, "amount", e.target.value)
+                  handleEditChange("amount", e.target.value)
                 }
               />
 
               <input
                 type="date"
                 value={
-                  transaction.date
-                    ? new Date(transaction.date).toISOString().split("T")[0]
+                  editingDraft.date
+                    ? new Date(editingDraft.date).toISOString().split("T")[0]
                     : ""
                 }
                 onChange={(e) =>
-                  handleEditChange(transaction._id, "date", e.target.value)
+                  handleEditChange("date", e.target.value)
                 }
               />
 
               <select
-                value={transaction.category}
+                value={editingDraft.category}
                 onChange={(e) =>
-                  handleEditChange(transaction._id, "category", e.target.value)
+                  handleEditChange("category", e.target.value)
                 }
               >
                 <option value="Food">Food</option>
@@ -390,9 +382,9 @@ const recentTransactions = [...transactions]
               </select>
 
               <select
-                value={transaction.type}
+                value={editingDraft.type}
                 onChange={(e) =>
-                  handleEditChange(transaction._id, "type", e.target.value)
+                  handleEditChange("type", e.target.value)
                 }
               >
                 <option value="Income">Income</option>
@@ -400,24 +392,20 @@ const recentTransactions = [...transactions]
               </select>
 
               <textarea
-                value={transaction.description || ""}
+                value={editingDraft.description || ""}
                 onChange={(e) =>
-                  handleEditChange(
-                    transaction._id,
-                    "description",
-                    e.target.value
-                  )
+                  handleEditChange("description", e.target.value)
                 }
               />
 
-              <button onClick={() => updateTransaction(transaction)}>
+              <button onClick={updateTransaction}>
                 Save Changes
               </button>
 
               <button
                 onClick={() => {
                   setEditingId(null);
-                  fetchTransactions();
+                  setEditingDraft(null);
                 }}
               >
                 Cancel
