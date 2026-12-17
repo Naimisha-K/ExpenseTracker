@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import API from "../services/api";
+import { TRANSACTION_CATEGORIES } from "../constants";
 
 const getLocalDate = () => {
     const date = new Date();
@@ -138,15 +139,11 @@ function TransactionForm({ onTransactionAdded }) {
                     value={formData.category}
                     onChange={handleChange}
                 >
-                    <option value="Food">Food</option>
-                    <option value="Travel">Travel</option>
-                    <option value="Shopping">Shopping</option>
-                    <option value="Bills">Bills</option>
-                    <option value="Entertainment">Entertainment</option>
-                    <option value="Health">Health</option>
-                    <option value="Education">Education</option>
-                    <option value="Salary">Salary</option>
-                    <option value="Other">Other</option>
+                    {TRANSACTION_CATEGORIES.map((category) => (
+                        <option key={category} value={category}>
+                            {category}
+                        </option>
+                    ))}
                 </select>
 
                 <select
