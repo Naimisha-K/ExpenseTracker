@@ -177,7 +177,7 @@ My rule was: don't accept a change until I've read the diff and tested it myself
 **4. API integration tests (testing)**
 - *Asked:* to separate the Express app from server startup, then add Jest + Supertest tests using an isolated database.
 - *How it helped:* split `app.js` / `server.js` cleanly. Its first attempt at the tests failed with `Missing required sub-document 'driver'`. It tried pinning MongoDB 8.0.16, still failed, and stopped instead of marking the task done. It then diagnosed that Jest blocked the driver's OS-adapter import and fixed it by passing Node's `os` module explicitly.
-- - *What I verified:* used `git grep` to confirm the workaround is only in the test file, not app code; ran `npm test` myself (7 passing); fixed the Mongoose `new` deprecation warning it pointed out and confirmed the warnings disappeared. I also deliberately changed the amount validation to allow negative numbers: the validation test failed (amount -1 was saved with 201 instead of rejected with 400), and restoring the rule made all 7 tests pass again.
+- *What I verified:* used `git grep` to confirm the workaround is only in the test file, not app code; ran `npm test` myself (7 passing); fixed the Mongoose `new` deprecation warning it pointed out and confirmed the warnings disappeared. I also deliberately changed the amount validation to allow negative numbers: the validation test failed (amount -1 was saved with 201 instead of rejected with 400), and restoring the rule made all 7 tests pass again.
 - *Outcome:* 7 passing tests that never touch real data.
 
 ## Known limitations
