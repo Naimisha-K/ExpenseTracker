@@ -124,13 +124,25 @@ The tests start their own in-memory MongoDB, so they never touch your real data 
 | Mongoose deprecation warning for `new: true` | Option deprecated in Mongoose 9 | Replaced with `returnDocument: "after"` |
 
 ## Screenshots
-| Dashboard | Charts |
+| Dashboard | Recent transactions |
 |---|---|
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Charts](docs/screenshots/charts.png) |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Recent](docs/screenshots/recenttransactions.png) |
+
+| Expenses by category | Income vs expenses |
+|---|---|
+| ![Pie chart](docs/screenshots/charts.png) | ![Bar chart](docs/screenshots/income-vs-expenses.png) |
+
+| Add transaction | All transactions (search, filter, sort, CSV) |
+|---|---|
+| ![Add](docs/screenshots/AddTransaction.png) | ![All](docs/screenshots/AllTransactions.png) |
 
 | Validation error | Editing a transaction |
 |---|---|
 | ![Validation](docs/screenshots/validation.png) | ![Edit](docs/screenshots/edit.png) |
+
+| Data in MongoDB Compass | Tests passing |
+|---|---|
+| ![Compass](docs/screenshots/MongoDb.png) | ![Tests](docs/screenshots/tests.png) |
 
 ## AI development experience (Code0)
 
@@ -141,8 +153,6 @@ The first thing I learned is that Code0 doesn't have its own model. It runs thro
 Code0 works plan-first. For each task it explained the cause, wrote a short plan (context, approach, verification), and only changed files after I approved it. I kept it in "asks first" mode and worked directly on `main` instead of the auto-generated branch names, committing each fix separately so the history shows each step.
 
 My rule was: don't accept a change until I've read the diff and tested it myself. That mattered. Code0 was strong at explaining *why* something was broken, but its first choice wasn't always the one that worked (see task 4), and its tests didn't cover every case I would have written.
-
-What worked well: it was good at explaining *why* something was broken, not just patching it, and it was honest when it couldn't finish.
 
 ### Tasks where I used Code0
 
@@ -155,7 +165,7 @@ What worked well: it was good at explaining *why* something was broken, not just
 **2. Wrong default date (debugging)**
 - *Asked:* Between 12:00 am and 5:30 am IST, the date field defaults to yesterday. Why? Fix it so it uses the user's local date.
 - *How it helped:* identified that `toISOString()` returns the UTC date, which is the previous day in India before 5:30 am, and added a local-date helper.
-- *What I verified:* it was applied in both places (initial state and reset after submit);
+- - *What I verified:* it was applied in both places (initial state and reset after submit); added a transaction and checked the date field showed today's date.
 - *Outcome:* the form always defaults to today's local date.
 
 **3. Edit changing totals before save (refactoring)**
@@ -167,7 +177,7 @@ What worked well: it was good at explaining *why* something was broken, not just
 **4. API integration tests (testing)**
 - *Asked:* to separate the Express app from server startup, then add Jest + Supertest tests using an isolated database.
 - *How it helped:* split `app.js` / `server.js` cleanly. Its first attempt at the tests failed with `Missing required sub-document 'driver'`. It tried pinning MongoDB 8.0.16, still failed, and stopped instead of marking the task done. It then diagnosed that Jest blocked the driver's OS-adapter import and fixed it by passing Node's `os` module explicitly.
-- *What I verified:* used `git grep` to confirm the workaround is only in the test file, not app code; ran `npm test` myself (7 passing); fixed the Mongoose `new` deprecation warning it pointed out and confirmed the warnings disappeared.
+- - *What I verified:* used `git grep` to confirm the workaround is only in the test file, not app code; ran `npm test` myself (7 passing); fixed the Mongoose `new` deprecation warning it pointed out and confirmed the warnings disappeared. I also deliberately changed the amount validation to allow negative numbers: the validation test failed (amount -1 was saved with 201 instead of rejected with 400), and restoring the rule made all 7 tests pass again.
 - *Outcome:* 7 passing tests that never touch real data.
 
 ## Known limitations
@@ -178,3 +188,4 @@ What worked well: it was good at explaining *why* something was broken, not just
 - API URL is hardcoded to `localhost:5000` in the frontend
 - The server doesn't reject future dates, and "Salary" can be logged as an expense
 - No automated frontend tests
+- Deleting a transaction while it's being edited leaves stale edit state
