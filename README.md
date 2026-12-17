@@ -165,7 +165,7 @@ My rule was: don't accept a change until I've read the diff and tested it myself
 **2. Wrong default date (debugging)**
 - *Asked:* Between 12:00 am and 5:30 am IST, the date field defaults to yesterday. Why? Fix it so it uses the user's local date.
 - *How it helped:* identified that `toISOString()` returns the UTC date, which is the previous day in India before 5:30 am, and added a local-date helper.
-- - *What I verified:* it was applied in both places (initial state and reset after submit); added a transaction and checked the date field showed today's date.
+- *What I verified:* it was applied in both places (initial state and reset after submit); added a transaction and checked the date field showed today's date.
 - *Outcome:* the form always defaults to today's local date.
 
 **3. Edit changing totals before save (refactoring)**
